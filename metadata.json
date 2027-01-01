@@ -1,0 +1,6 @@
+{
+  "name": "Smart SAAO",
+  "description": "Field companion for Sub-Assistant Agriculture Officers to manage farmers, field visits, tasks, fertilizer doses, and crop advisories.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

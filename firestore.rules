@@ -1,0 +1,150 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidSoilType(value) {
+      return value in ['Loamy', 'Clay', 'Sandy Loam', 'Silt', 'Peat'];
+    }
+
+    function isValidIssueCategory(value) {
+      return value in ['Healthy', 'Pest', 'Disease', 'Nutrient', 'Irrigation', 'General'];
+    }
+
+    function isValidSeverity(value) {
+      return value in ['Low', 'Medium', 'High'];
+    }
+
+    function isValidVisitStatus(value) {
+      return value in ['Scheduled', 'Completed', 'Follow-Up'];
+    }
+
+    function isValidTaskCategory(value) {
+      return value in ['Field Visit', 'Report', 'Training', 'Distribution', 'Advisory'];
+    }
+
+    function isValidTaskPriority(value) {
+      return value in ['Normal', 'High'];
+    }
+
+    function isValidFarmer(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+             (!('phone' in data) || (data.phone is string && data.phone.size() <= 25)) &&
+             data.village is string && data.village.size() >= 1 && data.village.size() <= 80 &&
+             (!('blockName' in data) || (data.blockName is string && data.blockName.size() <= 80)) &&
+             data.primaryCrop is string && data.primaryCrop.size() >= 1 && data.primaryCrop.size() <= 60 &&
+             data.landAreaDecimals is number && data.landAreaDecimals > 0 && data.landAreaDecimals <= 100000 &&
+             isValidSoilType(data.soilType) &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 500)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidFieldVisit(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             (!('farmerId' in data) || (data.farmerId is string && data.farmerId.size() <= 128)) &&
+             data.farmerName is string && data.farmerName.size() >= 1 && data.farmerName.size() <= 100 &&
+             (!('village' in data) || (data.village is string && data.village.size() <= 80)) &&
+             data.crop is string && data.crop.size() >= 1 && data.crop.size() <= 60 &&
+             (!('cropStage' in data) || (data.cropStage is string && data.cropStage.size() <= 60)) &&
+             isValidIssueCategory(data.issueCategory) &&
+             isValidSeverity(data.severity) &&
+             isValidVisitStatus(data.status) &&
+             (!('observations' in data) || (data.observations is string && data.observations.size() <= 1000)) &&
+             (!('recommendation' in data) || (data.recommendation is string && data.recommendation.size() <= 1000)) &&
+             data.visitDateLabel is string && data.visitDateLabel.size() >= 1 && data.visitDateLabel.size() <= 30 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidFieldTask(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+             isValidTaskCategory(data.category) &&
+             (!('dueDateLabel' in data) || (data.dueDateLabel is string && data.dueDateLabel.size() <= 40)) &&
+             isValidTaskPriority(data.priority) &&
+             data.completed is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get, list, create, update, delete: if false;
+
+      match /farmers/{farmerId} {
+        allow get: if isOwner(userId) && isValidId(farmerId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(farmerId) &&
+                         incoming().keys().hasAll(['userId', 'name', 'village', 'primaryCrop', 'landAreaDecimals', 'soilType', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'name', 'phone', 'village', 'blockName', 'primaryCrop', 'landAreaDecimals', 'soilType', 'notes', 'createdAt', 'updatedAt']) &&
+                         isValidFarmer(incoming());
+        allow update: if isOwner(userId) &&
+                         isValidId(farmerId) &&
+                         isValidFarmer(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phone', 'village', 'blockName', 'primaryCrop', 'landAreaDecimals', 'soilType', 'notes', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(farmerId);
+      }
+
+      match /visits/{visitId} {
+        allow get: if isOwner(userId) && isValidId(visitId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(visitId) &&
+                         incoming().keys().hasAll(['userId', 'farmerName', 'crop', 'issueCategory', 'severity', 'status', 'visitDateLabel', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'farmerId', 'farmerName', 'village', 'crop', 'cropStage', 'issueCategory', 'severity', 'status', 'observations', 'recommendation', 'visitDateLabel', 'createdAt', 'updatedAt']) &&
+                         isValidFieldVisit(incoming());
+        allow update: if isOwner(userId) &&
+                         isValidId(visitId) &&
+                         isValidFieldVisit(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['farmerId', 'farmerName', 'village', 'crop', 'cropStage', 'issueCategory', 'severity', 'status', 'observations', 'recommendation', 'visitDateLabel', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(visitId);
+      }
+
+      match /tasks/{taskId} {
+        allow get: if isOwner(userId) && isValidId(taskId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(taskId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'category', 'priority', 'completed', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'category', 'dueDateLabel', 'priority', 'completed', 'createdAt', 'updatedAt']) &&
+                         isValidFieldTask(incoming());
+        allow update: if isOwner(userId) &&
+                         isValidId(taskId) &&
+                         isValidFieldTask(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'dueDateLabel', 'priority', 'completed', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(taskId);
+      }
+    }
+  }
+}

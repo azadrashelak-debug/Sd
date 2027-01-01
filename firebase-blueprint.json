@@ -1,0 +1,186 @@
+{
+  "entities": {
+    "Farmer": {
+      "title": "Farmer",
+      "description": "Farmer profile managed by a Sub-Assistant Agriculture Officer.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner officer Firebase Auth UID."
+        },
+        "name": {
+          "type": "string",
+          "description": "Full name of the farmer."
+        },
+        "phone": {
+          "type": "string",
+          "description": "Optional phone number."
+        },
+        "village": {
+          "type": "string",
+          "description": "Village or mouza name."
+        },
+        "blockName": {
+          "type": "string",
+          "description": "Agricultural block name."
+        },
+        "primaryCrop": {
+          "type": "string",
+          "description": "Primary cultivated crop."
+        },
+        "landAreaDecimals": {
+          "type": "number",
+          "description": "Cultivated land area in decimals (100 decimals = 1 acre)."
+        },
+        "soilType": {
+          "type": "string",
+          "enum": ["Loamy", "Clay", "Sandy Loam", "Silt", "Peat"],
+          "description": "Dominant soil texture."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Additional field notes."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp; clients must submit FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp; clients must submit FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "name", "village", "primaryCrop", "landAreaDecimals", "soilType", "createdAt", "updatedAt"]
+    },
+    "FieldVisit": {
+      "title": "FieldVisit",
+      "description": "Logged crop inspection and advisory visit for a farmer's field.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner officer Firebase Auth UID."
+        },
+        "farmerId": {
+          "type": "string",
+          "description": "Optional linked farmer document ID."
+        },
+        "farmerName": {
+          "type": "string",
+          "description": "Farmer name snapshot for quick offline display."
+        },
+        "village": {
+          "type": "string",
+          "description": "Village or plot location."
+        },
+        "crop": {
+          "type": "string",
+          "description": "Inspected crop name."
+        },
+        "cropStage": {
+          "type": "string",
+          "description": "Growth stage at time of inspection."
+        },
+        "issueCategory": {
+          "type": "string",
+          "enum": ["Healthy", "Pest", "Disease", "Nutrient", "Irrigation", "General"],
+          "description": "Primary inspection finding category."
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["Low", "Medium", "High"],
+          "description": "Observed severity level."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Scheduled", "Completed", "Follow-Up"],
+          "description": "Visit workflow status."
+        },
+        "observations": {
+          "type": "string",
+          "description": "Field symptoms and observations."
+        },
+        "recommendation": {
+          "type": "string",
+          "description": "Advisory action given to farmer."
+        },
+        "visitDateLabel": {
+          "type": "string",
+          "description": "Display date label (YYYY-MM-DD)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp; clients must submit FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp; clients must submit FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "farmerName", "crop", "issueCategory", "severity", "status", "visitDateLabel", "createdAt", "updatedAt"]
+    },
+    "FieldTask": {
+      "title": "FieldTask",
+      "description": "Scheduled officer task or reminder item.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner officer Firebase Auth UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Task headline."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Field Visit", "Report", "Training", "Distribution", "Advisory"],
+          "description": "Task category."
+        },
+        "dueDateLabel": {
+          "type": "string",
+          "description": "Optional due date label."
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["Normal", "High"],
+          "description": "Task urgency level."
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Whether the task is finished."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp; clients must submit FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp; clients must submit FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "title", "category", "priority", "completed", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/farmers/{farmerId}": {
+      "schema": { "$ref": "#/entities/Farmer" },
+      "description": "Officer-scoped directory of farmer records."
+    },
+    "/users/{userId}/visits/{visitId}": {
+      "schema": { "$ref": "#/entities/FieldVisit" },
+      "description": "Officer-scoped log of field visits and crop inspections."
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/FieldTask" },
+      "description": "Officer-scoped daily task checklist."
+    }
+  }
+}

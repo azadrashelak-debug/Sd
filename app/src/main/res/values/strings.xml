@@ -1,0 +1,28 @@
+<resources>
+    <string name="app_name">Smart SAAO</string>
+    <string name="tagline_subtitle">Field Extension Companion</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="auth_headline">Smart field extension,\nright in your pocket.</string>
+    <string name="auth_body">Manage registered farmers, log crop inspections, track daily block tasks, and calculate balanced fertilizer doses synced safely to your account.</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_farmers">Farmers</string>
+    <string name="nav_visits">Field Log</string>
+    <string name="nav_tools">Tools</string>
+    <string name="action_add_farmer">Add Farmer</string>
+    <string name="action_log_visit">Log Visit</string>
+    <string name="action_add_task">Add Task</string>
+    <string name="action_calc_dose">Fertilizer</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_share_report">Share Report</string>
+    <string name="action_sign_out">Sign Out</string>
+    <string name="empty_farmers_title">No farmers registered yet</string>
+    <string name="empty_farmers_hint">Add your first farmer profile to keep crop area, soil type, and visit history organized by village.</string>
+    <string name="empty_visits_title">No field visits logged</string>
+    <string name="empty_visits_hint">Record crop inspections, pest observations, and advisory notes directly from the field.</string>
+    <string name="empty_tasks_title">All caught up</string>
+    <string name="empty_tasks_hint">Schedule block inspections, farmer trainings, or monthly reporting deadlines here.</string>
+    <string name="offline_sync_note">Synced securely with your Google account</string>
+</resources>
